@@ -428,6 +428,7 @@ require("neo-tree").setup({
   filesystem = {
     use_libuv_file_watcher = true,
     filtered_items = {
+      hide_gitignored = false,
       always_show = {
         ".gitignore",
         ".gitlab-ci.yml",
