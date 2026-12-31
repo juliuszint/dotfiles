@@ -36,6 +36,7 @@ vim.g.clipboard = {
     ["*"] = require("vim.ui.clipboard.osc52").paste("*"),
   },
 }
+vim.opt.foldlevelstart=99
 
 vim.api.nvim_create_user_command(
   'Num2Dec',
@@ -176,7 +177,12 @@ require("lazy").setup({
       vim.keymap.set("n", "<space>a", "<cmd>Other<CR>", { silent = true })
     end,
   },
-  { "nvim-treesitter/nvim-treesitter" },
+  {
+    'nvim-treesitter/nvim-treesitter',
+    lazy = false,
+    branch = "main",
+    build = ':TSUpdate'
+  },
   {
     "ntpeters/vim-better-whitespace",
     init = function()
@@ -617,46 +623,37 @@ vim.lsp.enable("pyright")
 -------------------------
 -- plugin nvim-treesitter
 -------------------------
-local ts_enabled_for = {
-  ["c"] = true,
-  ["toml"] = false,
-  ["cpp"] = true,
-  ["python"] = true,
-  ["devicetree" ] = true,
-  ["json5"] = true,
-  ["json"] = true,
-  ["yaml"] = true,
-  ["xml"] = true,
-  ["rst"] = true,
-  ["cmake"] = true,
-  ["lua"] = true,
-  ["markdown"] = true,
-  ["c_sharp"] = true,
-  ["groovy"] = true,
+local treesitter_filetype_pattern = {
+  "c",
+  "toml",
+  "cpp",
+  "python",
+  "devicetree",
+  "json5",
+  "json",
+  "yaml",
+  "xml",
+  "rst",
+  "cmake",
+  "lua",
+  "markdown",
+  "c_sharp",
+  "groovy",
 }
 
-require('nvim-treesitter.configs').setup {
-  -- silence lua language server warnings
-  ensure_installed = { },
-  ignore_install = { },
-  modules = {},
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = treesitter_filetype_pattern,
+  callback = function()
+    -- Enable TS
+    vim.treesitter.start()
+    -- Enable folds
+    vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+    vim.wo[0][0].foldmethod = 'expr'
+    -- Enable indent
+    vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+  end,
+})
 
-  sync_install = false,
-  auto_install = false,
-  highlight = {
-    enable = true,
-
-    disable = function(lang, _)
-      return not ts_enabled_for[lang]
-    end,
-
-    additional_vim_regex_highlighting = false,
-  },
-  indent = {
-    enable = true,
-    disable = function(lang, _)
-      return not ts_enabled_for[lang]
-    end,
-  }
+require('nvim-treesitter').setup {
 }
 
